@@ -1,6 +1,7 @@
 // Contenido: Geografía e Historia, 2º ESO. Cada término: [palabra, definición].
 (function (root) {
   const CONTENT = {
+    maps: typeof module !== 'undefined' ? require('./maps.js') : root.MAPS,
     topics: [
       { id: 'andalus', title: 'Al-Ándalus', reward: { img: 'knight', title: 'Caballero de la Orden', alt: 'Caballero medieval con cota de malla y capa roja' } },
       { id: 'feudal', title: 'La Europa feudal', reward: { img: 'emperor', title: 'Emperador del Sacro Imperio', alt: 'Emperador medieval con corona y manto' } }
@@ -8,6 +9,10 @@
     missions: [
       {
         id: 'm1', topic: 'andalus', place: 'Guadalete', title: 'La llegada', years: '622–756',
+        maps: ['p800'],
+        mapqs: [
+          ['p800', '¿Dónde resisten los cristianos que dan origen a un reino?', 'En las montañas del norte', ['En el valle del Guadalquivir', 'En la costa de Levante'], 'El reino de Asturias nace tras la cordillera Cantábrica.']
+        ],
         terms: [
           ['Hégira', 'Marcha de Mahoma de La Meca a Medina; con ella empieza el calendario musulmán.'],
           ['Corán', 'Libro sagrado del islam.'],
@@ -41,6 +46,10 @@
       },
       {
         id: 'm2', topic: 'andalus', place: 'Córdoba', title: 'El Califato de Córdoba', years: '929–1031',
+        maps: ['p1000'],
+        mapqs: [
+          ['p1000', '¿Qué Estado ocupa la mayor parte de la península?', 'Califato de Córdoba', ['Reino de León', 'Reino de Pamplona'], 'Hacia el año 1000 el califato domina el centro y el sur.']
+        ],
         terms: [
           ['Califato', 'Estado gobernado por un califa.'],
           ['Medina', 'Ciudad musulmana; también su centro rodeado de murallas.'],
@@ -74,6 +83,10 @@
       },
       {
         id: 'm3', topic: 'andalus', place: 'Toledo', title: 'De las taifas a Granada', years: '1085–1492',
+        maps: ['p1300'],
+        mapqs: [
+          ['p1300', '¿Qué territorio musulmán queda en la península?', 'Reino nazarí de Granada', ['Califato de Córdoba', 'Reino de Navarra'], 'Desde mediados del siglo XIII solo queda Granada.']
+        ],
         terms: [
           ['Taifa', 'Cada uno de los pequeños reinos en que se dividió al-Ándalus.'],
           ['Parias', 'Tributos que las taifas pagaban a los reyes cristianos a cambio de paz.'],
@@ -107,6 +120,11 @@
       },
       {
         id: 'm4', topic: 'feudal', place: 'Aquisgrán', title: 'De Carlomagno al Sacro Imperio', years: '800–1122',
+        maps: ['verdun', 'europa1000'],
+        mapqs: [
+          ['verdun', '¿Quién recibió Francia Oriental en el reparto?', 'Luis el Germánico', ['Carlos el Calvo', 'Lotario'], 'Carlos el Calvo recibió el oeste y Lotario la franja central.'],
+          ['europa1000', '¿Qué territorios formaban sobre todo el Sacro Imperio?', 'Alemania e Italia', ['Francia e Inglaterra', 'Grecia y Hungría'], 'El Sacro Imperio unía tierras alemanas y buena parte de Italia.']
+        ],
         terms: [
           ['Imperio carolingio', 'Estado creado por Carlomagno en gran parte de Europa occidental.'],
           ['Condado', 'Territorio del Imperio carolingio gobernado por un conde.'],

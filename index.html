@@ -39,6 +39,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
 .card ul,.card ol{padding-left:20px}
 .card li{margin-top:6px}
 .card h2{font-size:19px}
+.atlas{max-height:none;height:auto;flex:none;background:#16222e}
 .tabs{display:flex;gap:8px}
 .tabs button{flex:1;text-align:center;padding:10px 6px}
 .tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
@@ -51,6 +52,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
 <body>
 <main id="app"></main>
 <noscript>Activa JavaScript para jugar.</noscript>
+<script src="maps.js"></script>
 <script src="content.js"></script>
 <script src="logic.js"></script>
 <script>
@@ -60,7 +62,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   try { storage = window.localStorage; } catch (e) { storage = { getItem: () => null, setItem() {} }; }
   const state = Logic.loadState(storage);
   const save = () => Logic.saveState(storage, state);
-  const NAMES = { pistas: 'Pistas', cerradura: 'La cerradura', conspiracion: 'La conspiración' };
+  const NAMES = { pistas: 'Pistas', cerradura: 'La cerradura', mapa: 'El mapa', conspiracion: 'La conspiración' };
   const POINTS = { m1: [95, 255], m2: [120, 195], m3: [150, 130], m4: [150, 75], m5: [45, 160], m6: [120, 245] };
   const TOPIC_KEY = 'orden-andalus-topic';
   let session;
@@ -90,6 +92,54 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         el('b', { textContent: 'Recompensa: ' + topic.reward.title }),
         el('img', { src: 'img/' + topic.reward.img + '.jpg', alt: topic.reward.alt }))
     : null;
+
+  // Mapa político. mark: territorio resaltado; names: mostrar los nombres.
+  let maps = 0;
+  function politicalMap(id, { mark, names } = {}) {
+    const map = MAPS[id];
+    const ns = 'http://www.w3.org/2000/svg';
+    const node = (tag, attrs, parent, text) => {
+      const n = document.createElementNS(ns, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text) n.textContent = text;
+      if (parent) parent.append(n);
+      return n;
+    };
+    const [west, east, south, north] = map.view;
+    const squeeze = Math.cos((south + north) / 2 * Math.PI / 180);
+    const scale = 400 / ((east - west) * squeeze);
+    const point = ([lon, lat]) => [(lon - west) * squeeze * scale, (north - lat) * scale];
+    const path = polys => polys.map(p => 'M' + p.map(c => point(c).map(v => v.toFixed(1)).join(' ')).join(' L') + 'Z').join(' ');
+    const svg = node('svg', { viewBox: '0 0 400 ' + Math.round((north - south) * scale), class: 'atlas', role: 'img', 'aria-label': map.title });
+    const clipId = 'land' + (++maps);
+    node('path', { d: path(map.land) }, node('clipPath', { id: clipId }, node('defs', {}, svg)));
+    node('path', { d: path(map.land), fill: '#4a4f5a' }, svg);
+    const group = node('g', { 'clip-path': 'url(#' + clipId + ')' }, svg);
+    map.regions.forEach((r, i) => node('path', {
+      d: path(r.polys), fill: i === mark ? '#e8bd52' : r.color, stroke: '#0d0f14', 'stroke-width': 1.2
+    }, group));
+    map.regions.forEach((r, i) => {
+      if (!names && i !== mark) return;
+      const [x, y] = point(r.at);
+      const anchor = x < 70 ? 'start' : x > 330 ? 'end' : 'middle';
+      const dx = anchor === 'start' ? -12 : anchor === 'end' ? 12 : 0;
+      node('text', {
+        x: x + dx, y: y + 4, 'text-anchor': anchor, 'font-size': names ? 12 : 22, 'font-weight': 700,
+        fill: '#fff', stroke: '#0d0f14', 'stroke-width': 3, 'paint-order': 'stroke'
+      }, svg, names ? r.name : '?');
+    });
+    return svg;
+  }
+
+  function atlas() {
+    const ids = missions().flatMap(m => m.maps || []);
+    show(
+      el('h1', { textContent: 'ATLAS · ' + topic.title }),
+      ...ids.flatMap(id => [el('h2', { textContent: MAPS[id].title }), politicalMap(id, { names: true })]),
+      el('p', { className: 'small', textContent: 'Mapas esquemáticos: las fronteras son aproximadas.' }),
+      button('Volver al mapa', home, 'main-btn')
+    );
+  }
 
   function mapSvg() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -126,9 +176,10 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
       el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
       picture('hero', 'pic hero'),
       el('div', { className: 'card', textContent: 'Eres aprendiz de una orden secreta que guarda la memoria de la Edad Media. Elige un tema, al-Ándalus o la Europa feudal, y demuestra que conoces su historia: palabras, fechas, causas y consecuencias.' }),
-      section('Cada misión tiene tres pruebas', 'ol', [
+      section('Las pruebas de cada misión', 'ol', [
         'Pistas: relaciona cada palabra con su significado.',
         'La cerradura: ordena los hechos y elige el año correcto.',
+        'El mapa: reconoce los territorios en un mapa político (en las misiones que lo tienen).',
         'La conspiración: marca cada prueba como Causa, Consecuencia o No encaja.'
       ]),
       section('Reglas', 'ul', [
@@ -171,6 +222,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         return b;
       }),
       reward(),
+      button('Atlas: mapas políticos', atlas),
       button('¿Cómo se juega?', intro)
     );
   }
@@ -190,7 +242,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         el('span', { textContent: NAMES[q.stage] + ' · quedan ' + session.queue.length }),
         el('span', { textContent: sync + '%' })),
       el('div', { className: 'bar', title: 'Sincronización' }, bar),
-      picture(session.missionId, 'pic scene'),
+      q.map ? null : picture(session.missionId, 'pic scene'),
       q.review ? el('div', { className: 'review', textContent: 'Repaso de un fallo' }) : null,
       el('h2', { textContent: q.title })
     ];
@@ -227,14 +279,21 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   }
 
   function choice(q, answer) {
+    // En las preguntas escritas sobre el mapa no se muestran nombres hasta responder.
+    let view = q.map ? politicalMap(q.map, { mark: q.mark }) : null;
     const buttons = q.options.map(o => button(String(o), () => answer(o, () => {
+      if (view) {
+        const named = politicalMap(q.map, { mark: q.mark, names: true });
+        view.replaceWith(named);
+        view = named;
+      }
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (q.options[i] === q.answer) b.className = 'ok';
         else if (q.options[i] === o) b.className = 'bad';
       });
     })));
-    return [el('div', { className: 'card', textContent: q.prompt }), ...buttons];
+    return [el('div', { className: 'card', textContent: q.prompt }), view, ...buttons];
   }
 
   function order(q, answer) {

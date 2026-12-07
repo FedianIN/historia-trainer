@@ -11,9 +11,9 @@ const wrong = q => q.type === 'choice' ? q.options.find(o => o !== q.answer)
   : q.type === 'order' ? [] : {};
 function play(session, state) { while (L.current(session)) L.submit(session, state, right(L.current(session))); }
 
-test('mission has the three stages in order', () => {
+test('mission has its stages in order', () => {
   const qs = L.buildMission(C, 'm1', L.freshState(), rng);
-  assert.deepStrictEqual([...new Set(qs.map(q => q.stage))], ['pistas', 'cerradura', 'conspiracion']);
+  assert.deepStrictEqual([...new Set(qs.map(q => q.stage))], ['pistas', 'cerradura', 'mapa', 'conspiracion']);
   for (const q of qs.filter(q => q.type === 'choice')) {
     assert.strictEqual(q.options.filter(o => o === q.answer).length, 1);
     assert.strictEqual(new Set(q.options).size, 3);

@@ -1,7 +1,7 @@
 // Reglas del juego, sin nada de pantalla.
 (function (root) {
   const KEY = 'orden-andalus-v1';
-  const STAGES = ['pistas', 'cerradura', 'conspiracion'];
+  const STAGES = ['pistas', 'cerradura', 'mapa', 'conspiracion'];
   const PASS = 0.8;
 
   const freshState = () => ({ passed: {}, errors: {} });
@@ -55,6 +55,26 @@
         prompt: e.text, answer: e.year, options: options(e.year, years, rng), explain: e.why
       };
     }
+    if (kind === 'map') {
+      // n = "idDelMapa.numeroDelTerritorio"
+      const [mapId, r] = n.split('.');
+      const map = content.maps[mapId];
+      const region = map && map.regions[Number(r)];
+      if (!region) return null;
+      return {
+        id, stage: 'mapa', type: 'choice', title: '¿Qué territorio está marcado?',
+        prompt: map.title, map: mapId, mark: Number(r), answer: region.name,
+        options: options(region.name, map.regions.map(x => x.name), rng),
+        explain: region.name + ' — ' + map.title
+      };
+    }
+    if (kind === 'mapq' && m.mapqs && m.mapqs[i]) {
+      const [mapId, prompt, answer, wrong, why] = m.mapqs[i];
+      return {
+        id, stage: 'mapa', type: 'choice', title: 'Lee el mapa',
+        prompt, map: mapId, answer, options: options(answer, wrong, rng), explain: why
+      };
+    }
     if (kind === 'plot' && m.plots[i]) {
       const p = m.plots[i];
       const tag = (list, role) => list.map(text => ({ text, role }));
@@ -76,6 +96,10 @@
       ...shuffle(indexes(m.terms), rng).slice(0, 3).map(i => id('def', i)),
       id('order'),
       ...shuffle(indexes(m.events), rng).map(i => id('year', i)),
+      ...(m.maps || []).flatMap(mapId => shuffle(indexes(content.maps[mapId].regions), rng)
+        .filter(r => content.maps[mapId].regions[r].quiz !== false)
+        .map(r => id('map', mapId + '.' + r))),
+      ...indexes(m.mapqs || []).map(i => id('mapq', i)),
       ...indexes(m.plots).map(i => id('plot', i))
     ];
     // Los fallos pendientes vuelven al principio de su etapa.
