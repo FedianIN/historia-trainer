@@ -31,6 +31,13 @@ button:disabled{cursor:default;opacity:1}
 svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);border-radius:14px}
 .mission small{display:block;color:var(--dim)}
 .mission.locked{opacity:.45}
+.pic{display:block;width:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}
+.pic.hero{aspect-ratio:7/4}
+.pic.scene{height:130px}
+.reward{text-align:center}
+.reward img{display:block;width:70%;margin:10px auto 0;border-radius:12px}
+.mission{display:flex;gap:12px;align-items:center}
+.mission img{width:92px;height:62px;object-fit:cover;border-radius:8px;flex:none}
 </style>
 </head>
 <body>
@@ -57,6 +64,15 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   }
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
   function show(...nodes) { app.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
+
+  const picture = (name, className) => el('img', { src: 'img/' + name + '.jpg', alt: '', className });
+
+  // Premio por completar las tres misiones.
+  const reward = () => Logic.rank(CONTENT, state) === 'Maestro'
+    ? el('div', { className: 'card reward' },
+        el('b', { textContent: 'Recompensa: Caballero de la Orden' }),
+        el('img', { src: 'img/knight.jpg', alt: 'Caballero medieval con cota de malla y capa roja' }))
+    : null;
 
   function mapSvg() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -85,6 +101,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     const pending = Object.keys(state.errors).length;
     show(
       el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
+      picture('hero', 'pic hero'),
       el('div', { className: 'top' },
         el('span', { textContent: 'Rango: ' + Logic.rank(CONTENT, state) }),
         el('span', { textContent: pending ? 'Para repasar: ' + pending : '' })),
@@ -93,10 +110,12 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         const open = Logic.unlocked(CONTENT, state, m.id);
         const b = button('', () => start(m.id), 'mission' + (open ? '' : ' locked'));
         b.disabled = !open;
-        b.append('Misión ' + (i + 1) + ' · ' + m.title + (open ? '' : ' 🔒'),
-          el('small', { textContent: m.place + ' · ' + m.years }));
+        b.append(picture(m.id), el('span', {},
+          'Misión ' + (i + 1) + ' · ' + m.title + (open ? '' : ' 🔒'),
+          el('small', { textContent: m.place + ' · ' + m.years })));
         return b;
-      })
+      }),
+      reward()
     );
   }
 
@@ -115,6 +134,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         el('span', { textContent: NAMES[q.stage] + ' · quedan ' + session.queue.length }),
         el('span', { textContent: sync + '%' })),
       el('div', { className: 'bar', title: 'Sincronización' }, bar),
+      picture(session.missionId, 'pic scene'),
       q.review ? el('div', { className: 'review', textContent: 'Repaso de un fallo' }) : null,
       el('h2', { textContent: q.title })
     ];
@@ -228,11 +248,13 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     save();
     show(
       el('h1', { textContent: passed ? 'MISIÓN CUMPLIDA' : 'MISIÓN FALLIDA' }),
+      picture(session.missionId, 'pic hero'),
       el('div', { className: 'card ' + (passed ? 'ok' : 'bad') },
         el('b', { textContent: 'Sincronización: ' + score + '%' }),
         el('div', { className: 'small', textContent: passed ? 'Rango: ' + Logic.rank(CONTENT, state) : 'Necesitas un 80% a la primera. Tus fallos volverán a salir.' })),
       passed ? null : button('Repetir la misión', () => start(session.missionId), 'main-btn'),
-      button('Volver al mapa', home, passed ? 'main-btn' : '')
+      button('Volver al mapa', home, passed ? 'main-btn' : ''),
+      passed ? reward() : null
     );
   }
 
