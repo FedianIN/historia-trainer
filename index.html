@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0f14">
 <title>La Orden de al-Ándalus</title>
 <style>
 :root{--bg:#0d0f14;--card:#171b24;--line:#2c3342;--gold:#d4a84b;--text:#e9e4d8;--dim:#9a9486;--red:#c4544a;--ok:#5fa56e}
@@ -12,11 +13,11 @@ main{max-width:460px;min-height:100vh;margin:0 auto;padding:18px;display:flex;fl
 h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:var(--gold)}
 h1{font-size:21px;text-align:center;letter-spacing:.5px}
 h2{font-size:22px}
-button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;text-align:left}
+button{touch-action:manipulation;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;text-align:left}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{cursor:default;opacity:1}
 .main-btn{background:var(--gold);color:#14100a;border-color:var(--gold);font-weight:600;text-align:center}
-.link-btn{background:none;border:none;color:var(--dim);padding:4px 0}
+.link-btn{background:none;border:none;color:var(--dim);padding:4px 0;min-width:56px;min-height:44px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
@@ -26,7 +27,7 @@ button:disabled{cursor:default;opacity:1}
 .bad{border-color:var(--red);background:#2a1817}
 .review{color:var(--red);font-size:13px;text-transform:uppercase;letter-spacing:1px}
 .roles{display:flex;gap:6px;margin-top:10px}
-.roles button{flex:1;padding:8px 4px;font-size:13px;text-align:center;background:var(--bg)}
+.roles button{flex:1;min-height:44px;padding:8px 4px;font-size:13px;text-align:center;background:var(--bg)}
 .roles button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);border-radius:14px}
 .mission small{display:block;color:var(--dim)}
@@ -35,9 +36,13 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
 .pic.hero{aspect-ratio:7/4}
 .pic.scene{height:130px}
 .reward{text-align:center}
+.card ul,.card ol{padding-left:20px}
+.card li{margin-top:6px}
+.card h2{font-size:19px}
 .reward img{display:block;width:70%;margin:10px auto 0;border-radius:12px}
 .mission{display:flex;gap:12px;align-items:center}
 .mission img{width:92px;height:62px;object-fit:cover;border-radius:8px;flex:none}
+@media (max-height:700px){.pic.scene{height:84px}}
 </style>
 </head>
 <body>
@@ -97,6 +102,37 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     return svg;
   }
 
+  const INTRO_KEY = 'orden-andalus-intro';
+  const introSeen = () => { try { return storage.getItem(INTRO_KEY) === '1'; } catch (e) { return false; } };
+
+  function intro() {
+    const section = (title, tag, lines) => el('div', { className: 'card' },
+      el('h2', { textContent: title }),
+      el(tag, {}, ...lines.map(textContent => el('li', { textContent }))));
+    show(
+      el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
+      picture('hero', 'pic hero'),
+      el('div', { className: 'card', textContent: 'Eres aprendiz de una orden secreta que guarda la memoria de al-Ándalus. Viaja de Guadalete a Toledo y demuestra que conoces su historia: palabras, fechas, causas y consecuencias.' }),
+      section('Cada misión tiene tres pruebas', 'ol', [
+        'Pistas: relaciona cada palabra con su significado.',
+        'La cerradura: ordena los hechos y elige el año correcto.',
+        'La conspiración: marca cada prueba como Causa, Consecuencia o No encaja.'
+      ]),
+      section('Reglas', 'ul', [
+        'Consigue un 80% de aciertos a la primera para superar la misión y abrir la siguiente.',
+        'Si fallas, verás la explicación y la pregunta volverá a salir.',
+        'Un fallo regresa en otras misiones hasta que lo aciertes a la primera.',
+        'Rangos: Novicio, Iniciado y Maestro.',
+        'Completa las tres misiones para conseguir una recompensa.',
+        'Tu progreso se guarda en este navegador.'
+      ]),
+      button('Empezar', () => {
+        try { storage.setItem(INTRO_KEY, '1'); } catch (e) { /* sin guardado */ }
+        home();
+      }, 'main-btn')
+    );
+  }
+
   function home() {
     const pending = Object.keys(state.errors).length;
     show(
@@ -115,7 +151,8 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
           el('small', { textContent: m.place + ' · ' + m.years })));
         return b;
       }),
-      reward()
+      reward(),
+      button('¿Cómo se juega?', intro)
     );
   }
 
@@ -258,7 +295,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     );
   }
 
-  home();
+  if (introSeen()) home(); else intro();
 })();
 </script>
 </body>
