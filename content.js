@@ -1,9 +1,13 @@
 // Contenido: Geografía e Historia, 2º ESO. Cada término: [palabra, definición].
 (function (root) {
   const CONTENT = {
+    topics: [
+      { id: 'andalus', title: 'Al-Ándalus', reward: { img: 'knight', title: 'Caballero de la Orden', alt: 'Caballero medieval con cota de malla y capa roja' } },
+      { id: 'feudal', title: 'La Europa feudal', reward: { img: 'emperor', title: 'Emperador del Sacro Imperio', alt: 'Emperador medieval con corona y manto' } }
+    ],
     missions: [
       {
-        id: 'm1', place: 'Guadalete', title: 'La llegada', years: '622–756',
+        id: 'm1', topic: 'andalus', place: 'Guadalete', title: 'La llegada', years: '622–756',
         terms: [
           ['Hégira', 'Marcha de Mahoma de La Meca a Medina; con ella empieza el calendario musulmán.'],
           ['Corán', 'Libro sagrado del islam.'],
@@ -36,7 +40,7 @@
         ]
       },
       {
-        id: 'm2', place: 'Córdoba', title: 'El Califato de Córdoba', years: '929–1031',
+        id: 'm2', topic: 'andalus', place: 'Córdoba', title: 'El Califato de Córdoba', years: '929–1031',
         terms: [
           ['Califato', 'Estado gobernado por un califa.'],
           ['Medina', 'Ciudad musulmana; también su centro rodeado de murallas.'],
@@ -69,7 +73,7 @@
         ]
       },
       {
-        id: 'm3', place: 'Toledo', title: 'De las taifas a Granada', years: '1085–1492',
+        id: 'm3', topic: 'andalus', place: 'Toledo', title: 'De las taifas a Granada', years: '1085–1492',
         terms: [
           ['Taifa', 'Cada uno de los pequeños reinos en que se dividió al-Ándalus.'],
           ['Parias', 'Tributos que las taifas pagaban a los reyes cristianos a cambio de paz.'],
@@ -98,6 +102,106 @@
             consequences: ['Termina el poder musulmán en la península', 'Boabdil entrega la ciudad y se marcha'],
             false: ['Llegan los almorávides', 'Al-Ándalus se divide en taifas por primera vez'],
             why: 'La unión cristiana y la división nazarí decidieron la guerra.'
+          }
+        ]
+      },
+      {
+        id: 'm4', topic: 'feudal', place: 'Aquisgrán', title: 'De Carlomagno al Sacro Imperio', years: '800–1122',
+        terms: [
+          ['Imperio carolingio', 'Estado creado por Carlomagno en gran parte de Europa occidental.'],
+          ['Condado', 'Territorio del Imperio carolingio gobernado por un conde.'],
+          ['Marca', 'Territorio fronterizo y militar que defendía el Imperio carolingio.'],
+          ['Sacro Imperio Romano Germánico', 'Imperio nacido con Otón I, formado sobre todo por territorios de Alemania e Italia.'],
+          ['Príncipe elector', 'Gran señor o arzobispo con derecho a elegir al rey del Sacro Imperio.'],
+          ['Querella de las investiduras', 'Conflicto entre el papa y el emperador por el nombramiento de los obispos.']
+        ],
+        events: [
+          { year: 800, text: 'Carlomagno es coronado emperador', why: 'El papa León III coronó a Carlomagno en Roma en la Navidad del 800.' },
+          { year: 843, text: 'Tratado de Verdún', why: 'En 843 los nietos de Carlomagno se reparten el Imperio.' },
+          { year: 962, text: 'Otón I es coronado emperador', why: 'Con Otón I nace en 962 el Sacro Imperio.' },
+          { year: 1077, text: 'Enrique IV pide perdón al papa en Canossa', why: 'El emperador, excomulgado, pidió perdón a Gregorio VII en 1077.' },
+          { year: 1122, text: 'Concordato de Worms', why: 'El Concordato de Worms (1122) cierra la querella de las investiduras.' }
+        ],
+        plots: [
+          {
+            event: '843 · El Imperio carolingio se divide',
+            causes: ['Muere Ludovico Pío, hijo de Carlomagno', 'Sus hijos se disputan la herencia'],
+            consequences: ['El Imperio se reparte en tres reinos', 'El poder de los reyes se debilita frente a los nobles'],
+            false: ['Otón I es coronado emperador antes del reparto', 'Cae el Imperio romano de Occidente'],
+            why: 'El reparto entre hermanos rompió la unidad conseguida por Carlomagno.'
+          },
+          {
+            event: '1075–1122 · Querella de las investiduras',
+            causes: ['Los emperadores nombraban a los obispos', 'El papa Gregorio VII quiere que solo la Iglesia los nombre'],
+            consequences: ['El papa y el emperador se enfrentan durante décadas', 'El Concordato de Worms reparte las funciones'],
+            false: ['El Imperio carolingio se divide en tres', 'Carlomagno es coronado emperador'],
+            why: 'La disputa era por saber quién mandaba: el papa o el emperador.'
+          }
+        ]
+      },
+      {
+        id: 'm5', topic: 'feudal', place: 'Normandía', title: 'El feudalismo', years: 'siglos IX–XI',
+        terms: [
+          ['Feudo', 'Tierra u otro bien que un señor entrega a un vasallo a cambio de sus servicios.'],
+          ['Vasallo', 'Noble que jura fidelidad y ayuda a un señor más poderoso.'],
+          ['Homenaje', 'Ceremonia en la que el vasallo se arrodilla y jura fidelidad a su señor.'],
+          ['Investidura', 'Acto en el que el señor entrega el feudo a su vasallo.'],
+          ['Reserva', 'Parte del señorío que el señor explota directamente.'],
+          ['Manso', 'Parcela que cultiva una familia campesina a cambio de rentas y trabajo.']
+        ],
+        events: [
+          { year: 814, text: 'Muerte de Carlomagno', why: 'Tras su muerte en 814 el poder real se va debilitando.' },
+          { year: 911, text: 'Los vikingos reciben Normandía', why: 'En 911 el rey de Francia cede Normandía al jefe vikingo Rollón.' },
+          { year: 955, text: 'Otón I vence a los húngaros', why: 'La victoria de Lechfeld (955) frenó a los húngaros.' },
+          { year: 1066, text: 'Los normandos conquistan Inglaterra', why: 'Guillermo de Normandía venció en Hastings en 1066.' }
+        ],
+        plots: [
+          {
+            event: 'Siglos IX–X · Nace el feudalismo',
+            causes: ['Invasiones de vikingos, húngaros y musulmanes', 'Los reyes no pueden defender todo su territorio'],
+            consequences: ['Los reyes entregan feudos a nobles a cambio de fidelidad y ayuda militar', 'Los campesinos buscan la protección de un señor'],
+            false: ['Surgen las fábricas y los obreros', 'Se descubre América'],
+            why: 'La inseguridad hizo que el poder se repartiera entre los señores.'
+          },
+          {
+            event: 'El contrato de vasallaje',
+            causes: ['El señor necesita guerreros fieles', 'El vasallo quiere tierras para mantenerse'],
+            consequences: ['El vasallo debe ayuda militar y consejo', 'El señor debe protección y entrega un feudo'],
+            false: ['El vasallo se convierte en siervo campesino', 'El rey desaparece de todos los reinos'],
+            why: 'Era un pacto entre nobles, con obligaciones para las dos partes.'
+          }
+        ]
+      },
+      {
+        id: 'm6', topic: 'feudal', place: 'Cluny', title: 'Los estamentos', years: '910–1348',
+        terms: [
+          ['Estamento', 'Grupo social con derechos y obligaciones propios, al que se pertenece normalmente por nacimiento.'],
+          ['Privilegiados', 'La nobleza y el clero, que tenían ventajas como no pagar la mayoría de impuestos.'],
+          ['Clero', 'Estamento formado por las personas dedicadas a la Iglesia.'],
+          ['Siervo', 'Campesino que no es libre y no puede abandonar la tierra del señor.'],
+          ['Diezmo', 'Impuesto de la décima parte de la cosecha que se pagaba a la Iglesia.'],
+          ['Monasterio', 'Lugar donde viven en comunidad monjes o monjas siguiendo una regla.']
+        ],
+        events: [
+          { year: 910, text: 'Se funda el monasterio de Cluny', why: 'Cluny (910) encabezó una gran reforma de los monasterios.' },
+          { year: 1096, text: 'Comienza la Primera Cruzada', why: 'El papa la convocó en 1095 y los ejércitos partieron en 1096.' },
+          { year: 1215, text: 'Carta Magna en Inglaterra', why: 'En 1215 los nobles obligaron al rey Juan a respetar sus derechos.' },
+          { year: 1348, text: 'La peste negra se extiende por Europa', why: 'Desde 1348 la peste causó una enorme mortandad.' }
+        ],
+        plots: [
+          {
+            event: 'La sociedad estamental',
+            causes: ['La Iglesia enseña que Dios repartió las funciones: rezar, combatir y trabajar', 'La nobleza controla las tierras y las armas'],
+            consequences: ['Nobleza y clero disfrutan de privilegios', 'Los campesinos mantienen a los demás con su trabajo y sus rentas'],
+            false: ['Todas las personas son iguales ante la ley', 'Cualquier campesino puede hacerse noble fácilmente'],
+            why: 'Cada estamento tenía una función y no todos tenían los mismos derechos.'
+          },
+          {
+            event: 'Siglos XI–XIII · Crece la agricultura',
+            causes: ['Mejoras como el arado de vertedera y la rotación trienal', 'Hay menos invasiones'],
+            consequences: ['Aumenta la población', 'Crece el comercio y renacen las ciudades'],
+            false: ['La peste negra reduce mucho la población', 'Desaparece la Iglesia'],
+            why: 'Más cosechas permitieron alimentar a más gente y comerciar.'
           }
         ]
       }

@@ -39,6 +39,9 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
 .card ul,.card ol{padding-left:20px}
 .card li{margin-top:6px}
 .card h2{font-size:19px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;text-align:center;padding:10px 6px}
+.tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .reward img{display:block;width:70%;margin:10px auto 0;border-radius:12px}
 .mission{display:flex;gap:12px;align-items:center}
 .mission img{width:92px;height:62px;object-fit:cover;border-radius:8px;flex:none}
@@ -58,8 +61,17 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   const state = Logic.loadState(storage);
   const save = () => Logic.saveState(storage, state);
   const NAMES = { pistas: 'Pistas', cerradura: 'La cerradura', conspiracion: 'La conspiración' };
-  const POINTS = { m1: [95, 255], m2: [120, 195], m3: [150, 130] };
+  const POINTS = { m1: [95, 255], m2: [120, 195], m3: [150, 130], m4: [150, 75], m5: [45, 160], m6: [120, 245] };
+  const TOPIC_KEY = 'orden-andalus-topic';
   let session;
+  let topic = CONTENT.topics[0];
+  try { topic = CONTENT.topics.find(t => t.id === storage.getItem(TOPIC_KEY)) || topic; } catch (e) { /* sin guardado */ }
+  const missions = () => CONTENT.missions.filter(m => m.topic === topic.id);
+  function choose(t) {
+    topic = t;
+    try { storage.setItem(TOPIC_KEY, t.id); } catch (e) { /* sin guardado */ }
+    home();
+  }
 
   function el(tag, props, ...children) {
     const node = document.createElement(tag);
@@ -73,10 +85,10 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   const picture = (name, className) => el('img', { src: 'img/' + name + '.jpg', alt: '', className });
 
   // Premio por completar las tres misiones.
-  const reward = () => Logic.rank(CONTENT, state) === 'Maestro'
+  const reward = () => Logic.rank(CONTENT, state, topic.id) === 'Maestro'
     ? el('div', { className: 'card reward' },
-        el('b', { textContent: 'Recompensa: Caballero de la Orden' }),
-        el('img', { src: 'img/knight.jpg', alt: 'Caballero medieval con cota de malla y capa roja' }))
+        el('b', { textContent: 'Recompensa: ' + topic.reward.title }),
+        el('img', { src: 'img/' + topic.reward.img + '.jpg', alt: topic.reward.alt }))
     : null;
 
   function mapSvg() {
@@ -91,9 +103,10 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     svg.setAttribute('viewBox', '0 0 280 310');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Mapa de las misiones');
-    add('path', { d: 'M40 55 L110 40 L190 55 L250 70 L232 130 L205 175 L215 215 L175 260 L110 285 L70 270 L55 250 L62 180 L45 140 L50 90 Z', fill: '#232a36', stroke: '#4a5366' });
-    add('path', { d: 'M95 255 L120 195 L150 130', fill: 'none', stroke: '#d4a84b', 'stroke-dasharray': '4 5' });
-    for (const m of CONTENT.missions) {
+    // El contorno es de la península: solo para al-Ándalus.
+    if (topic.id === 'andalus') add('path', { d: 'M40 55 L110 40 L190 55 L250 70 L232 130 L205 175 L215 215 L175 260 L110 285 L70 270 L55 250 L62 180 L45 140 L50 90 Z', fill: '#232a36', stroke: '#4a5366' });
+    add('path', { d: 'M' + missions().map(m => POINTS[m.id].join(' ')).join(' L'), fill: 'none', stroke: '#d4a84b', 'stroke-dasharray': '4 5' });
+    for (const m of missions()) {
       const [x, y] = POINTS[m.id];
       const open = Logic.unlocked(CONTENT, state, m.id);
       add('circle', { cx: x, cy: y, r: 9, fill: state.passed[m.id] ? '#5fa56e' : open ? '#d4a84b' : '#555c6b' });
@@ -112,7 +125,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
     show(
       el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
       picture('hero', 'pic hero'),
-      el('div', { className: 'card', textContent: 'Eres aprendiz de una orden secreta que guarda la memoria de al-Ándalus. Viaja de Guadalete a Toledo y demuestra que conoces su historia: palabras, fechas, causas y consecuencias.' }),
+      el('div', { className: 'card', textContent: 'Eres aprendiz de una orden secreta que guarda la memoria de la Edad Media. Elige un tema, al-Ándalus o la Europa feudal, y demuestra que conoces su historia: palabras, fechas, causas y consecuencias.' }),
       section('Cada misión tiene tres pruebas', 'ol', [
         'Pistas: relaciona cada palabra con su significado.',
         'La cerradura: ordena los hechos y elige el año correcto.',
@@ -123,7 +136,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
         'Si fallas, verás la explicación y la pregunta volverá a salir.',
         'Un fallo regresa en otras misiones hasta que lo aciertes a la primera.',
         'Rangos: Novicio, Iniciado y Maestro.',
-        'Completa las tres misiones para conseguir una recompensa.',
+        'Completa las tres misiones de un tema para conseguir su recompensa.',
         'Tu progreso se guarda en este navegador.'
       ]),
       button('Empezar', () => {
@@ -134,15 +147,21 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
   }
 
   function home() {
-    const pending = Object.keys(state.errors).length;
+    const ids = missions().map(m => m.id);
+    const pending = Object.keys(state.errors).filter(x => ids.includes(x.split(':')[0])).length;
     show(
       el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
       picture('hero', 'pic hero'),
+      el('div', { className: 'tabs' }, ...CONTENT.topics.map(t => {
+        const b = button(t.title, () => choose(t));
+        b.setAttribute('aria-pressed', String(t === topic));
+        return b;
+      })),
       el('div', { className: 'top' },
-        el('span', { textContent: 'Rango: ' + Logic.rank(CONTENT, state) }),
+        el('span', { textContent: 'Rango: ' + Logic.rank(CONTENT, state, topic.id) }),
         el('span', { textContent: pending ? 'Para repasar: ' + pending : '' })),
       mapSvg(),
-      ...CONTENT.missions.map((m, i) => {
+      ...missions().map((m, i) => {
         const open = Logic.unlocked(CONTENT, state, m.id);
         const b = button('', () => start(m.id), 'mission' + (open ? '' : ' locked'));
         b.disabled = !open;
@@ -288,7 +307,7 @@ svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);
       picture(session.missionId, 'pic hero'),
       el('div', { className: 'card ' + (passed ? 'ok' : 'bad') },
         el('b', { textContent: 'Sincronización: ' + score + '%' }),
-        el('div', { className: 'small', textContent: passed ? 'Rango: ' + Logic.rank(CONTENT, state) : 'Necesitas un 80% a la primera. Tus fallos volverán a salir.' })),
+        el('div', { className: 'small', textContent: passed ? 'Rango: ' + Logic.rank(CONTENT, state, topic.id) : 'Necesitas un 80% a la primera. Tus fallos volverán a salir.' })),
       passed ? null : button('Repetir la misión', () => start(session.missionId), 'main-btn'),
       button('Volver al mapa', home, passed ? 'main-btn' : ''),
       passed ? reward() : null

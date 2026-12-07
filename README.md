@@ -1,6 +1,6 @@
 # La Orden de al-Ándalus
 
-Entrenador de Historia (2º ESO) sobre el islam y al-Ándalus: términos, fechas, causas y consecuencias.
+Entrenador de Historia (2º ESO) sobre al-Ándalus y la Europa feudal: términos, fechas, causas y consecuencias.
 
 **Как играть:** скачать репозиторий и открыть `index.html` в браузере. Установка не нужна. Прогресс хранится в этом браузере.
 

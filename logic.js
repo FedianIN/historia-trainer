@@ -18,6 +18,8 @@
   const options = (answer, pool, rng) =>
     shuffle([answer, ...shuffle([...new Set(pool)].filter(x => x !== answer), rng).slice(0, 2)], rng);
 
+  const sameTopic = (content, topic) => content.missions.filter(m => m.topic === topic);
+
   // Construye la pregunta de un id como "m1:term:0"; null si ya no existe.
   function question(content, id, rng) {
     const [mid, kind, n] = id.split(':');
@@ -47,7 +49,7 @@
     }
     if (kind === 'year' && m.events[i]) {
       const e = m.events[i];
-      const years = content.missions.flatMap(x => x.events.map(v => v.year));
+      const years = sameTopic(content, m.topic).flatMap(x => x.events.map(v => v.year));
       return {
         id, stage: 'cerradura', type: 'choice', title: '¿En qué año?',
         prompt: e.text, answer: e.year, options: options(e.year, years, rng), explain: e.why
@@ -78,7 +80,8 @@
     ];
     // Los fallos pendientes vuelven al principio de su etapa.
     const pending = Object.keys(state.errors);
-    const review = pending.filter(x => !own.includes(x));
+    const ids = sameTopic(content, m.topic).map(x => x.id);
+    const review = pending.filter(x => !own.includes(x) && ids.includes(x.split(':')[0]));
     const all = [...review, ...own]
       .map(x => {
         const q = question(content, x, rng);
@@ -133,13 +136,17 @@
   }
 
   function unlocked(content, state, missionId) {
-    const i = content.missions.findIndex(m => m.id === missionId);
-    return i === 0 || (i > 0 && !!state.passed[content.missions[i - 1].id]);
+    const mission = content.missions.find(m => m.id === missionId);
+    if (!mission) return false;
+    const list = sameTopic(content, mission.topic);
+    const i = list.indexOf(mission);
+    return i === 0 || !!state.passed[list[i - 1].id];
   }
 
-  function rank(content, state) {
-    const done = content.missions.filter(m => state.passed[m.id]).length;
-    if (done === content.missions.length) return 'Maestro';
+  function rank(content, state, topic) {
+    const list = sameTopic(content, topic);
+    const done = list.filter(m => state.passed[m.id]).length;
+    if (done === list.length) return 'Maestro';
     return done ? 'Iniciado' : 'Novicio';
   }
 
