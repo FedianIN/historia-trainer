@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Orden de al-Ándalus — boceto</title>
+<style>
+:root{--bg:#0d0f14;--card:#171b24;--line:#2c3342;--gold:#d4a84b;--text:#e9e4d8;--dim:#9a9486;--red:#a33b32;--ok:#4f8a5b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07080b;color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;padding:24px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+header{text-align:center;margin-bottom:22px}
+header h1{color:var(--gold);font-size:28px;letter-spacing:2px}
+header p{color:var(--dim)}
+.screens{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+figure{width:320px}
+figcaption{color:var(--dim);text-align:center;margin-bottom:8px}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:18px;height:600px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+h2{color:var(--gold);font-size:21px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.opt.ok{border-color:var(--ok);background:#18281c}
+.btn{margin-top:auto;background:var(--gold);color:#14100a;border-radius:10px;padding:12px;text-align:center;font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.year{width:62px;color:var(--gold);font-family:Georgia,serif;font-size:19px}
+.map{position:relative;flex:1;border:1px solid var(--line);border-radius:14px;background:#141821}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.link{text-align:center;color:var(--red);font-size:18px;line-height:1}
+.main{border-color:var(--gold);text-align:center;font-family:Georgia,serif;font-size:17px}
+.small{font-size:13px;padding:9px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LA ORDEN DE AL-ÁNDALUS</h1>
+  <p>Boceto de la primera versión · название тоже можно поменять</p>
+</header>
+<div class="screens">
+
+<figure><figcaption>1. Карта миссий</figcaption>
+<div class="phone">
+  <div class="top"><span>Rango: Novicio</span><span>1 / 3</span></div>
+  <h2>Elige tu misión</h2>
+  <div class="map">
+    <svg viewBox="0 0 280 330">
+      <path d="M40 55 L110 40 L190 55 L250 70 L232 130 L205 175 L215 215 L175 260 L110 275 L70 262 L55 250 L62 180 L45 140 L50 90 Z" fill="#232a36" stroke="#4a5366"/>
+      <path d="M118 262 L122 205 L150 135" fill="none" stroke="#d4a84b" stroke-dasharray="4 5"/>
+      <g font-family="Georgia" font-size="12" fill="#e9e4d8">
+        <circle cx="118" cy="262" r="9" fill="#4f8a5b"/><text x="132" y="266">Guadalete ✓</text>
+        <circle cx="122" cy="205" r="11" fill="#d4a84b"/><text x="138" y="209">Córdoba</text>
+        <circle cx="150" cy="135" r="9" fill="#555c6b"/><text x="164" y="139" fill="#9a9486">Toledo 🔒</text>
+      </g>
+    </svg>
+  </div>
+  <div class="card"><div class="tag">Misión 2</div>El Califato de Córdoba · 929–1031</div>
+  <div class="btn">Comenzar</div>
+</div></figure>
+
+<figure><figcaption>2. Улики: термины</figcaption>
+<div class="phone">
+  <div class="top"><span>Pistas · 3 / 6</span><span>Sincronización 62%</span></div>
+  <div class="bar"><i style="width:62%"></i></div>
+  <h2>Una pista en el zoco</h2>
+  <div class="card">«Máxima autoridad política y religiosa de los musulmanes, sucesor de Mahoma.»</div>
+  <div class="opt ok">Califa ✓</div>
+  <div class="opt">Emir</div>
+  <div class="opt">Visir</div>
+  <div class="card small">El <b>emir</b> gobierna un territorio; el <b>califa</b> es además el jefe religioso.</div>
+  <div class="btn">Siguiente pista</div>
+</div></figure>
+
+<figure><figcaption>3. Замок: даты</figcaption>
+<div class="phone">
+  <div class="top"><span>La cerradura</span><span>Sincronización 70%</span></div>
+  <div class="bar"><i style="width:70%"></i></div>
+  <h2>Ordena los hechos</h2>
+  <p class="tag">Del más antiguo al más reciente</p>
+  <div class="card row"><span class="year">?</span><span>Hégira de Mahoma</span></div>
+  <div class="card row"><span class="year">?</span><span>Batalla de Guadalete</span></div>
+  <div class="card row"><span class="year">?</span><span>Emirato independiente</span></div>
+  <p class="tag">Elige un año</p>
+  <div class="row"><div class="opt" style="flex:1">711</div><div class="opt" style="flex:1">756</div><div class="opt" style="flex:1">622</div></div>
+  <div class="btn">Abrir la cerradura</div>
+</div></figure>
+
+<figure><figcaption>4. Заговор: причины и следствия</figcaption>
+<div class="phone">
+  <div class="top"><span>La conspiración</span><span>Sincronización 84%</span></div>
+  <div class="bar"><i style="width:84%"></i></div>
+  <h2>Une las pruebas</h2>
+  <div class="tag">Causas</div>
+  <div class="card small">Guerra civil entre los visigodos</div>
+  <div class="card small">Expansión del islam por el norte de África</div>
+  <div class="link">↓</div>
+  <div class="card main">711 · Conquista de la península</div>
+  <div class="link">↓</div>
+  <div class="tag">Consecuencias</div>
+  <div class="card small">Nace al-Ándalus</div>
+  <div class="card small" style="border-style:dashed;color:var(--dim)">Arrastra aquí una prueba…</div>
+  <div class="btn">Comprobar</div>
+</div></figure>
+
+</div>
+</body>
+</html>

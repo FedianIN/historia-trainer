@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const C = require('../content.js');
+
+test('three missions with enough material', () => {
+  assert.strictEqual(C.missions.length, 3);
+  for (const m of C.missions) {
+    assert.ok(m.terms.length >= 6, m.id);
+    assert.ok(m.events.length >= 3, m.id);
+    assert.ok(m.plots.length >= 2, m.id);
+    const years = m.events.map(e => e.year);
+    assert.deepStrictEqual(years, [...years].sort((a, b) => a - b));
+    for (const p of m.plots) {
+      const all = [...p.causes, ...p.consequences, ...p.false];
+      assert.strictEqual(new Set(all).size, all.length);
+    }
+  }
+});
+
+test('key dates from the design are present', () => {
+  const years = C.missions.flatMap(m => m.events.map(e => e.year));
+  for (const y of [622, 711, 756, 929, 936, 1031, 1085, 1086, 1212, 1492]) assert.ok(years.includes(y), String(y));
+});

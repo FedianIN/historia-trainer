@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Orden de al-Ándalus</title>
+<style>
+:root{--bg:#0d0f14;--card:#171b24;--line:#2c3342;--gold:#d4a84b;--text:#e9e4d8;--dim:#9a9486;--red:#c4544a;--ok:#5fa56e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:460px;min-height:100vh;margin:0 auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:var(--gold)}
+h1{font-size:21px;text-align:center;letter-spacing:.5px}
+h2{font-size:22px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default;opacity:1}
+.main-btn{background:var(--gold);color:#14100a;border-color:var(--gold);font-weight:600;text-align:center}
+.link-btn{background:none;border:none;color:var(--dim);padding:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.small{font-size:14px;color:var(--dim)}
+.ok{border-color:var(--ok);background:#18281c}
+.bad{border-color:var(--red);background:#2a1817}
+.review{color:var(--red);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.roles{display:flex;gap:6px;margin-top:10px}
+.roles button{flex:1;padding:8px 4px;font-size:13px;text-align:center;background:var(--bg)}
+.roles button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+svg{width:100%;max-height:300px;background:#141821;border:1px solid var(--line);border-radius:14px}
+.mission small{display:block;color:var(--dim)}
+.mission.locked{opacity:.45}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript>Activa JavaScript para jugar.</noscript>
+<script src="content.js"></script>
+<script src="logic.js"></script>
+<script>
+(function () {
+  const app = document.getElementById('app');
+  let storage;
+  try { storage = window.localStorage; } catch (e) { storage = { getItem: () => null, setItem() {} }; }
+  const state = Logic.loadState(storage);
+  const save = () => Logic.saveState(storage, state);
+  const NAMES = { pistas: 'Pistas', cerradura: 'La cerradura', conspiracion: 'La conspiración' };
+  const POINTS = { m1: [95, 255], m2: [120, 195], m3: [150, 130] };
+  let session;
+
+  function el(tag, props, ...children) {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    node.append(...children.filter(c => c !== null && c !== undefined));
+    return node;
+  }
+  const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
+  function show(...nodes) { app.replaceChildren(...nodes.filter(Boolean)); window.scrollTo(0, 0); }
+
+  function mapSvg() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const add = (tag, attrs, text) => {
+      const n = document.createElementNS(ns, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text) n.textContent = text;
+      svg.append(n);
+    };
+    svg.setAttribute('viewBox', '0 0 280 310');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Mapa de las misiones');
+    add('path', { d: 'M40 55 L110 40 L190 55 L250 70 L232 130 L205 175 L215 215 L175 260 L110 285 L70 270 L55 250 L62 180 L45 140 L50 90 Z', fill: '#232a36', stroke: '#4a5366' });
+    add('path', { d: 'M95 255 L120 195 L150 130', fill: 'none', stroke: '#d4a84b', 'stroke-dasharray': '4 5' });
+    for (const m of CONTENT.missions) {
+      const [x, y] = POINTS[m.id];
+      const open = Logic.unlocked(CONTENT, state, m.id);
+      add('circle', { cx: x, cy: y, r: 9, fill: state.passed[m.id] ? '#5fa56e' : open ? '#d4a84b' : '#555c6b' });
+      add('text', { x: x + 15, y: y + 4, fill: open ? '#e9e4d8' : '#9a9486', 'font-size': 13, 'font-family': 'Georgia' }, m.place + (state.passed[m.id] ? ' ✓' : ''));
+    }
+    return svg;
+  }
+
+  function home() {
+    const pending = Object.keys(state.errors).length;
+    show(
+      el('h1', { textContent: 'LA ORDEN DE AL-ÁNDALUS' }),
+      el('div', { className: 'top' },
+        el('span', { textContent: 'Rango: ' + Logic.rank(CONTENT, state) }),
+        el('span', { textContent: pending ? 'Para repasar: ' + pending : '' })),
+      mapSvg(),
+      ...CONTENT.missions.map((m, i) => {
+        const open = Logic.unlocked(CONTENT, state, m.id);
+        const b = button('', () => start(m.id), 'mission' + (open ? '' : ' locked'));
+        b.disabled = !open;
+        b.append('Misión ' + (i + 1) + ' · ' + m.title + (open ? '' : ' 🔒'),
+          el('small', { textContent: m.place + ' · ' + m.years }));
+        return b;
+      })
+    );
+  }
+
+  function start(missionId) {
+    session = Logic.createSession(Logic.buildMission(CONTENT, missionId, state), missionId);
+    ask();
+  }
+
+  function header(q) {
+    const sync = Logic.sync(session);
+    const bar = el('i');
+    bar.style.width = sync + '%';
+    return [
+      el('div', { className: 'top' },
+        button('← Mapa', home, 'link-btn'),
+        el('span', { textContent: NAMES[q.stage] + ' · quedan ' + session.queue.length }),
+        el('span', { textContent: sync + '%' })),
+      el('div', { className: 'bar', title: 'Sincronización' }, bar),
+      q.review ? el('div', { className: 'review', textContent: 'Repaso de un fallo' }) : null,
+      el('h2', { textContent: q.title })
+    ];
+  }
+
+  function ask() {
+    const q = Logic.current(session);
+    if (!q) return result();
+    const head = header(q);
+    let answered = false;
+    const feedback = el('div');
+    feedback.setAttribute('aria-live', 'polite');
+
+    // Corrige una sola vez, aunque se toque dos veces.
+    function answer(response, mark) {
+      if (answered) return;
+      answered = true;
+      const { correct } = Logic.submit(session, state, response);
+      save();
+      mark();
+      const next = button(Logic.current(session) ? 'Siguiente' : 'Ver resultado', ask, 'main-btn');
+      feedback.replaceChildren(
+        el('div', { className: 'card ' + (correct ? 'ok' : 'bad') },
+          el('b', { textContent: correct ? '¡Correcto!' : 'No es correcto. Volverá a salir.' }),
+          el('div', { className: 'small', textContent: q.explain })),
+        el('div', { style: 'height:12px' }), next);
+      next.style.width = '100%';
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest' });
+    }
+
+    const body = { choice, order, board }[q.type](q, answer);
+    show(...head, ...body, feedback);
+  }
+
+  function choice(q, answer) {
+    const buttons = q.options.map(o => button(String(o), () => answer(o, () => {
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (q.options[i] === q.answer) b.className = 'ok';
+        else if (q.options[i] === o) b.className = 'bad';
+      });
+    })));
+    return [el('div', { className: 'card', textContent: q.prompt }), ...buttons];
+  }
+
+  function order(q, answer) {
+    const picked = [];
+    const buttons = q.items.map(item => button(item.text, () => {
+      const at = picked.indexOf(item);
+      if (at >= 0) picked.splice(at, 1); else picked.push(item);
+      paint();
+    }));
+    const check = button('Abrir la cerradura', () => answer(picked.map(i => i.year), () => {
+      const sorted = q.items.map(i => i.year).sort((a, b) => a - b);
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        const item = q.items[i];
+        b.textContent = item.year + ' · ' + item.text;
+        b.className = sorted[picked.indexOf(item)] === item.year ? 'ok' : 'bad';
+      });
+      check.remove();
+    }), 'main-btn');
+    function paint() {
+      buttons.forEach((b, i) => {
+        const at = picked.indexOf(q.items[i]);
+        b.textContent = (at >= 0 ? (at + 1) + '. ' : '') + q.items[i].text;
+      });
+      check.disabled = picked.length !== q.items.length;
+      check.style.opacity = check.disabled ? .4 : 1;
+    }
+    paint();
+    return [el('p', { className: 'small', textContent: q.prompt }), ...buttons, check];
+  }
+
+  function board(q, answer) {
+    const roles = [['causa', 'Causa'], ['consecuencia', 'Consecuencia'], ['falsa', 'No encaja']];
+    const chosen = {};
+    const check = button('Comprobar', () => answer(chosen, () => {
+      cards.forEach((card, i) => {
+        const item = q.items[i];
+        card.className = 'card ' + (chosen[item.text] === item.role ? 'ok' : 'bad');
+        card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        if (chosen[item.text] !== item.role) {
+          card.append(el('div', { className: 'small', textContent: 'Era: ' + roles.find(r => r[0] === item.role)[1] }));
+        }
+      });
+      check.remove();
+    }), 'main-btn');
+    check.disabled = true;
+    check.style.opacity = .4;
+    const cards = q.items.map(item => {
+      const row = el('div', { className: 'roles' });
+      for (const [role, label] of roles) {
+        const b = button(label, () => {
+          chosen[item.text] = role;
+          row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          check.disabled = Object.keys(chosen).length !== q.items.length;
+          check.style.opacity = check.disabled ? .4 : 1;
+        });
+        b.setAttribute('aria-pressed', 'false');
+        row.append(b);
+      }
+      return el('div', { className: 'card' }, el('div', { textContent: item.text }), row);
+    });
+    return [el('div', { className: 'card', style: 'border-color:var(--gold);text-align:center', textContent: q.prompt }), ...cards, check];
+  }
+
+  function result() {
+    const { score, passed } = Logic.finish(session, state);
+    save();
+    show(
+      el('h1', { textContent: passed ? 'MISIÓN CUMPLIDA' : 'MISIÓN FALLIDA' }),
+      el('div', { className: 'card ' + (passed ? 'ok' : 'bad') },
+        el('b', { textContent: 'Sincronización: ' + score + '%' }),
+        el('div', { className: 'small', textContent: passed ? 'Rango: ' + Logic.rank(CONTENT, state) : 'Necesitas un 80% a la primera. Tus fallos volverán a salir.' })),
+      passed ? null : button('Repetir la misión', () => start(session.missionId), 'main-btn'),
+      button('Volver al mapa', home, passed ? 'main-btn' : '')
+    );
+  }
+
+  home();
+})();
+</script>
+</body>
+</html>
